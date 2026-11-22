@@ -7,7 +7,8 @@ A full-stack application for automated Form 16 extraction, ITR mapping, and fili
 ```
 TaxAssist/
 ├── backend/              # Python FastAPI backend
-│   ├── fastapi/         # FastAPI application core
+│   ├── api/             # FastAPI application core (routers, auth, db)
+│   ├── rules/           # ITR selection rules (itr_rules.yaml) + extracted form text
 │   ├── ocr/             # OCR extraction module
 │   ├── rag/             # RAG pipeline for ITR recommendations
 │   ├── requirements.txt  # Python dependencies
@@ -21,7 +22,7 @@ TaxAssist/
 
 ## Prerequisites
 
-- **Python 3.14.3+** for backend
+- **Python 3.11** for backend (matches runtime.txt / render.yaml)
 - **Node.js 18+** and npm for frontend
 - **PostgreSQL 12+** for database
 - **Tesseract OCR** for text extraction
@@ -73,7 +74,7 @@ npm install
 ```bash
 cd backend
 source myenv/bin/activate  # or myenv\Scripts\activate on Windows
-python -m uvicorn fastapi.app:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn api.app:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Backend will be available at: `http://localhost:8000`
@@ -91,7 +92,6 @@ Frontend will be available at: `http://localhost:3000`
 
 ### OCR & Mapping
 - `POST /upload` - Upload Form 16 file for OCR extraction and ITR mapping
-- `PUT /upload/save` - Save updated mapping values (in-memory, not persisted for privacy)
 
 ### Authentication
 - `POST /auth/signup` - Register new user
@@ -122,7 +122,7 @@ Ensure PostgreSQL is running and the database exists. The application automatica
 2. Run with production ASGI server:
    ```bash
    pip install gunicorn
-   gunicorn -w 4 -b 0.0.0.0:8000 fastapi.app:app
+   gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8000 api.app:app
    ```
 
 ### Frontend Deployment
@@ -138,12 +138,12 @@ Ensure PostgreSQL is running and the database exists. The application automatica
 
 Create `backend/Dockerfile`:
 ```dockerfile
-FROM python:3.14.3-slim
+FROM python:3.11-slim
 WORKDIR /app
 COPY backend/requirements.txt .
 RUN pip install -r requirements.txt
 COPY backend .
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:8000", "fastapi.app:app"]
+CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "-w", "1", "-b", "0.0.0.0:8000", "api.app:app"]
 ```
 
 Create `taxeaseui/Dockerfile`:
