@@ -9,9 +9,7 @@ import {
   EyeOff,
   Loader2,
   AlertCircle,
-  ShieldCheck,
-  TrendingUp,
-  Bot,
+  CheckCircle2,
 } from "lucide-react";
 
 export default function LoginPage() {
@@ -49,50 +47,27 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex font-sans" style={{ background: "#F8FAFC" }}>
-      {/* ── Left panel ── */}
-      <div className="hidden lg:flex lg:w-[520px] xl:w-[600px] shrink-0 relative overflow-hidden flex-col items-center justify-center p-14"
-        style={{ background: "linear-gradient(135deg, #16A34A 0%, #22C55E 50%, #4ADE80 100%)" }}
-      >
-        {/* Decorative blobs */}
-        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-20"
-          style={{ background: "rgba(255,255,255,0.4)" }} />
-        <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full opacity-10"
-          style={{ background: "rgba(255,255,255,0.5)", transform: "translate(30%, 30%)" }} />
-        <div className="absolute top-1/2 left-8 w-32 h-32 rounded-full opacity-10"
-          style={{ background: "rgba(255,255,255,0.6)" }} />
-
-        {/* Brand logo */}
-        <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-8 shadow-xl"
-          style={{ background: "rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", border: "2px solid rgba(255,255,255,0.4)" }}
-        >
-          <Leaf className="w-11 h-11 text-white" />
-        </div>
-
-        <h1 className="text-5xl font-bold text-white mb-3 tracking-tight">
-          Tax<span style={{ color: "rgba(255,255,255,0.75)" }}>Ease</span>
-        </h1>
-        <p className="text-green-50 text-center text-lg max-w-sm leading-relaxed mb-12">
-          Your AI-powered Indian income tax assistant — smart, accurate, and always up-to-date.
-        </p>
-
-        {/* Feature pills */}
-        <div className="space-y-3 w-full max-w-xs">
-          {[
-            { icon: Bot, text: "RAG-powered tax Q&A on real ITR docs" },
-            { icon: ShieldCheck, text: "Secure Form 16 OCR extraction" },
-            { icon: TrendingUp, text: "Smart ITR form recommendations" },
-          ].map(({ icon: Icon, text }) => (
-            <div key={text}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl"
-              style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.2)" }}
-            >
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                style={{ background: "rgba(255,255,255,0.25)" }}>
-                <Icon className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-sm text-green-50 font-medium">{text}</span>
-            </div>
-          ))}
+      <div className="hidden lg:flex lg:w-[520px] xl:w-[600px] shrink-0 flex-col justify-center p-14 bg-primary-dark text-white">
+        <div className="max-w-sm mx-auto w-full">
+          <div className="flex items-center gap-2 mb-6">
+            <Leaf className="w-7 h-7" />
+            <span className="text-3xl font-bold tracking-tight">TaxEase</span>
+          </div>
+          <p className="text-lg leading-relaxed mb-8">
+            Find the right ITR form and ask questions about Indian income tax.
+          </p>
+          <ul className="space-y-3 text-sm">
+            {[
+              "ITR form chosen by fixed rules, with the reason",
+              "Form 16 figures extracted for you to review",
+              "Answers from tax documents, with sources",
+            ].map((text) => (
+              <li key={text} className="flex items-center gap-3">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -161,7 +136,6 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               className="w-full bg-primary hover:bg-primary-dark disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold text-sm shadow-sm transition-smooth flex items-center justify-center gap-2"
-              style={{ boxShadow: "0 4px 14px rgba(34, 197, 94, 0.35)" }}
             >
               {isLoading ? (
                 <>
@@ -181,7 +155,7 @@ export default function LoginPage() {
                 href="/signup"
                 className="text-primary font-semibold hover:text-primary-dark transition-smooth"
               >
-                Create one free
+                Create an account
               </Link>
             </p>
           </div>

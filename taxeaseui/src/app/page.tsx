@@ -9,7 +9,7 @@ import {
   Zap,
   IndianRupee,
   Bot,
-  Leaf,
+  
   FileUp,
   ArrowRight,
   BarChart3,
@@ -112,45 +112,25 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             Hello, {userName}
           </h1>
-          <p className="text-slate-500 mt-1 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-primary" />
-            AI-driven tax insights in a sleek workspace
-          </p>
+          <p className="text-slate-500 mt-1">Assessment year 2026-27</p>
         </div>
 
-        {/* Empty State Hero */}
-        <div
-          className="relative rounded-3xl overflow-hidden p-10 md:p-14 flex flex-col items-center text-center"
-          style={{
-            background: "linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 40%, #f8fafc 100%)",
-            border: "1px solid #bbf7d0",
-          }}
-        >
-          {/* Decorative circles */}
-          <div
-            className="absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-30"
-            style={{ background: "radial-gradient(circle, #22C55E 0%, transparent 70%)" }}
-          />
-          <div
-            className="absolute -bottom-12 -left-12 w-40 h-40 rounded-full opacity-20"
-            style={{ background: "radial-gradient(circle, #4ADE80 0%, transparent 70%)" }}
-          />
-
-          <div className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center mb-6 shadow-lg shadow-emerald-100 border border-emerald-100">
-            <Upload className="w-10 h-10 text-primary" />
+        {/* Empty state */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-10 flex flex-col items-center text-center">
+          <div className="w-14 h-14 rounded-xl bg-primary-light flex items-center justify-center mb-6">
+            <Upload className="w-7 h-7 text-primary-dark" />
           </div>
 
           <h2 className="text-2xl font-bold text-slate-900 mb-3">
             Upload your Form 16 to get started
           </h2>
           <p className="text-slate-500 max-w-md mb-8 leading-relaxed">
-            Your dashboard will come alive with real salary income, tax paid,
-            deductions, and AI-powered insights — all extracted from your Form 16.
+            See your salary income, tax deducted and deductions, read from your Form 16.
           </p>
 
           <button
             onClick={() => router.push("/upload")}
-            className="bg-primary hover:bg-primary-dark text-white px-8 py-3.5 rounded-xl font-semibold shadow-md shadow-primary/30 transition-smooth flex items-center gap-2 text-sm"
+            className="bg-primary hover:bg-primary-dark text-white px-8 py-3.5 rounded-xl font-semibold transition-smooth flex items-center gap-2 text-sm"
           >
             <FileUp className="w-5 h-5" />
             Upload Form 16
@@ -179,8 +159,8 @@ export default function Dashboard() {
             },
             {
               icon: Bot,
-              title: "AI Recommendations",
-              desc: "Get personalized tips to optimize your tax and maximize savings.",
+              title: "ITR Suggestion",
+              desc: "See which ITR form is suggested for the figures on your Form 16.",
               color: "text-amber-600",
               bg: "bg-amber-50",
               border: "border-amber-100",
@@ -237,11 +217,8 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             Hello, {data.employee_name?.split(" ")[0] || userName}
           </h1>
-          <p className="text-slate-500 mt-1 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-primary" />
-            {data.assessment_year
-              ? `Assessment Year ${data.assessment_year}`
-              : "AI-driven tax insights in a sleek workspace"}
+          <p className="text-slate-500 mt-1">
+            {data.assessment_year ? `Assessment Year ${data.assessment_year}` : "From your Form 16"}
           </p>
         </div>
         <div className="mt-4 md:mt-0 flex items-center gap-3">
@@ -256,9 +233,6 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Salary Income */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <Briefcase className="w-16 h-16 text-primary" />
-          </div>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100">
               <Briefcase className="w-5 h-5 text-slate-600" />
@@ -282,9 +256,6 @@ export default function Dashboard() {
 
         {/* Tax Paid */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <TrendingUp className="w-16 h-16 text-emerald-500" />
-          </div>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center border border-emerald-100">
               <TrendingUp className="w-5 h-5 text-emerald-600" />
@@ -306,9 +277,6 @@ export default function Dashboard() {
 
         {/* Deductions */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <ShieldCheck className="w-16 h-16 text-blue-500" />
-          </div>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100">
               <ShieldCheck className="w-5 h-5 text-blue-600" />
@@ -405,12 +373,9 @@ export default function Dashboard() {
         {/* AI Insights */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Bot className="w-5 h-5 text-primary" />
-              AI Insights
-            </h3>
+            <h3 className="text-lg font-bold text-slate-900">Summary</h3>
             <p className="text-sm text-slate-500 mt-1">
-              From your Form 16 analysis
+              From your Form 16
             </p>
           </div>
 
@@ -464,25 +429,6 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* NPS suggestion */}
-            {ded80C < 150000 && (
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex gap-3">
-                <div className="mt-0.5">
-                  <Leaf className="w-5 h-5 text-emerald-500" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-700">
-                    Tax Saving Opportunity
-                  </h4>
-                  <p className="text-sm text-slate-500 mt-1 leading-snug">
-                    Consider investing ₹{fmtINR(150000 - ded80C)} more under
-                    80C (EPF/ELSS/PPF) and ₹50,000 in NPS under 80CCD(1B) for
-                    additional deductions.
-                  </p>
-                </div>
-              </div>
-            )}
-
             {/* PAN Info */}
             {data.pan && (
               <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex gap-3">
@@ -490,7 +436,7 @@ export default function Dashboard() {
                   <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-700">PAN Verified</h4>
+                  <h4 className="text-sm font-bold text-slate-700">PAN on Form 16</h4>
                   <p className="text-sm text-slate-500 mt-1 leading-snug">
                     PAN:{" "}
                     <span className="font-mono font-semibold text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">

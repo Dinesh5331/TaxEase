@@ -158,9 +158,6 @@ export default function MappingPage() {
             </div>
           )}
         </div>
-        <button className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-xl font-medium shadow-sm transition-smooth text-sm">
-          Confirm &amp; Proceed
-        </button>
       </div>
 
       <div className="space-y-4">

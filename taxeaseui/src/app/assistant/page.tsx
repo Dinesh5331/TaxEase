@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, User, Sparkles, Paperclip, Mic, Loader2, AlertCircle } from "lucide-react";
+import { Bot, Send, User, Loader2, AlertCircle } from "lucide-react";
 import { clsx } from "clsx";
 
 type Message = {
@@ -23,7 +23,7 @@ export default function AssistantPage() {
     {
       role: "assistant",
       content:
-        "Hi! I'm TaxEase AI, powered by your TaxAssist RAG engine. Ask me anything about Indian income tax — ITR forms, eligibility, deductions, or filing rules.",
+        "Ask a question about ITR forms, eligibility, deductions or filing rules.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -77,7 +77,7 @@ export default function AssistantPage() {
         ...prev,
         {
           role: "assistant",
-          content: `Error: ${message}\n\nMake sure the TaxAssist backend server is running:\n\`cd backend/fastapi && ..\\myenv\\Scripts\\python.exe -m uvicorn app:app --reload --port 8000 --reload-dir ..\``,
+          content: `Could not answer: ${message}`,
         },
       ]);
     } finally {
@@ -143,8 +143,8 @@ export default function AssistantPage() {
             <Bot className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-800">TaxEase AI Assistant</h2>
-            <p className="text-xs text-slate-500">Trained on Indian Income Tax Act — RAG powered</p>
+            <h2 className="text-sm font-bold text-slate-800">Tax Assistant</h2>
+            <p className="text-xs text-slate-500">Answers from the indexed tax documents</p>
           </div>
         </div>
         {/* Backend status indicator */}
@@ -161,14 +161,11 @@ export default function AssistantPage() {
           />
           <span className="text-xs text-slate-400">
             {backendStatus === "online"
-              ? "Backend online"
+              ? "Online"
               : backendStatus === "offline"
-              ? "Backend offline"
+              ? "Offline"
               : "Connecting..."}
           </span>
-          <button className="ml-2 text-slate-400 hover:text-slate-600">
-            <Sparkles className="w-5 h-5" />
-          </button>
         </div>
       </div>
 
@@ -177,10 +174,7 @@ export default function AssistantPage() {
         <div className="flex items-center gap-2 px-4 py-3 bg-amber-50 border-b border-amber-100 text-amber-800 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>
-            Backend is offline. Start it with:{" "}
-            <code className="bg-amber-100 px-1 rounded font-mono">
-              cd backend/fastapi &amp;&amp; ..\myenv\Scripts\python.exe -m uvicorn app:app --reload --port 8000 --reload-dir ..
-            </code>
+            The service is not reachable right now. Try again in a few minutes.
           </span>
         </div>
       )}
@@ -259,16 +253,12 @@ export default function AssistantPage() {
           onSubmit={handleSend}
           className="relative flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-smooth"
         >
-          <button type="button" className="p-2 text-slate-400 hover:text-slate-600 transition-smooth">
-            <Paperclip className="w-5 h-5" />
-          </button>
-
           <textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask anything about taxes..."
-            className="w-full max-h-32 bg-transparent border-none focus:ring-0 resize-none py-2.5 text-sm text-slate-800 placeholder-slate-400 min-h-[44px] outline-none"
+            className="w-full max-h-32 px-2 bg-transparent border-none focus:ring-0 resize-none py-2.5 text-sm text-slate-800 placeholder-slate-400 min-h-[44px] outline-none"
             rows={1}
             disabled={isLoading}
             onKeyDown={(e) => {
@@ -280,12 +270,6 @@ export default function AssistantPage() {
           />
 
           <div className="flex gap-1 pb-1 pr-1">
-            <button
-              type="button"
-              className="p-2 text-slate-400 hover:text-slate-600 transition-smooth"
-            >
-              <Mic className="w-5 h-5" />
-            </button>
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
