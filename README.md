@@ -1,13 +1,30 @@
+<div align="center">
+
 # TaxEase
 
-**Find the right Income Tax Return form, and ask questions about Indian income tax law with citations.**
+**Which ITR form should you file, and why?**
 
-TaxEase reads a taxpayer's Form 16, AIS and TIS, asks for the facts no document can prove, and recommends which ITR form to file for **AY 2026-27 (FY 2025-26)**. A retrieval-augmented assistant answers questions from the Income-tax Acts, Rules and ITR instructions.
+A rules engine picks the form from your tax documents. A retrieval assistant answers questions on Indian income tax law, with citations.
 
-> TaxEase is decision support, not tax advice. It does not file returns. Verify important decisions at [incometax.gov.in](https://www.incometax.gov.in) or with a qualified professional.
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Assessment Year](https://img.shields.io/badge/AY-2026--27-5CB85C)
+
+<img src="docs/images/itr-form-check.jpg" alt="ITR Form Check recommending ITR-2 for a synthetic taxpayer, with the reason and the schedule to fill" width="800">
+
+<sub>The ITR Form Check page, run on synthetic data.</sub>
+
+</div>
+
+> [!IMPORTANT]
+> TaxEase is decision support, not tax advice, and it does not file returns. Verify important decisions at [incometax.gov.in](https://www.incometax.gov.in) or with a qualified professional.
 
 ## Contents
 
+- [Why TaxEase](#why-taxease)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
@@ -20,16 +37,46 @@ TaxEase reads a taxpayer's Form 16, AIS and TIS, asks for the facts no document 
 - [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
 
+## Why TaxEase
+
+Choosing the wrong ITR form can make a return defective, and the answer depends on facts spread across several documents, some of which appear in none of them.
+
+| Problem | How TaxEase handles it |
+|---|---|
+| Form 16 shows only salary and TDS | Reads AIS and TIS for sales of securities, property, crypto and other signals |
+| No document shows directorships, residency or foreign assets | Asks, and keeps the result *provisional* until answered |
+| A language model can state eligibility rules wrongly | A deterministic rules engine chooses the form, and says which rule failed |
+| The 1961 and 2025 Acts number sections differently | Every law passage carries its Act, section and page |
+
 ## Features
 
 | Feature | What it does |
 |---|---|
-| **ITR form check** | Selects the form with a deterministic rules engine, explains which conditions failed, and marks the result *provisional* until open questions are answered |
+| **ITR form check** | Recommends a form, gives the reasons and the schedules to fill |
 | **Document parsing** | Extracts Form 16 (PDF), AIS and TIS (JSON) and reports conflicts between them |
-| **Tax Q&A** | Hybrid search with reranking over the law corpus, with document, section and page citations |
+| **Tax Q&A** | Hybrid search with reranking over the law corpus, with citations |
 | **Regime comparison** | Old versus new tax regime for an individual (API) |
 | **Late-filing routes** | Belated, revised and updated return options with related fees and interest (API) |
 | **Form 16 extraction** | OCR and LLM extraction into an editable review screen |
+
+### Example
+
+A salaried taxpayer with ₹1.8 lakh of long-term gain on listed shares, which is above the ₹1.25 lakh that ITR-1 allows:
+
+```json
+{
+  "recommendation": {
+    "form": "ITR-2",
+    "status": "final",
+    "failed_rules": ["i1_cg"],
+    "reasons": ["capital gains: only LTCG u/s 112A and total <= 125000; any STCG or other LTCG => not ITR-1"],
+    "schedules": ["Schedule CG"]
+  },
+  "taxpayer": { "pan_masked": "QQ******5S", "assessment_year": "2026-27" }
+}
+```
+
+<sub>Abridged output for the synthetic profile `p04_ltcg_112a_over_limit`.</sub>
 
 ## How it works
 
