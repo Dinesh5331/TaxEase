@@ -217,6 +217,12 @@ class VersionedIndex(unittest.TestCase):
         self.open(["a"], "h1", model="m2")
         self.assertEqual(self.embedded, ["a"])                   # old vectors are not reused across models
 
+    def test_outdated_corpus_files_are_not_loaded(self):
+        from rag import loader
+        from rag.sections import EXCLUDED
+        (self.store / next(iter(EXCLUDED))).write_bytes(b"not even opened")
+        self.assertEqual(loader.load_documents(self.store, "law"), [])
+
     def test_only_two_versions_are_kept(self):
         for h in ("h1", "h2", "h3", "h4"):
             self.open(["a", h], h)

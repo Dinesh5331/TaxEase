@@ -38,6 +38,12 @@ DOC_META = {
 }
 
 
+# Corpus files that must never be indexed: answering from superseded law is worse than not answering.
+EXCLUDED = {
+    "Income_Tax_Act_1961.pdf": "text as amended by Finance Act 2008; no 115BAC, 234F, 270A, 44ADA or updated returns",
+}
+
+
 def legal_meta(file_name: str) -> dict:
     if file_name in DOC_META:
         return dict(DOC_META[file_name])
