@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TaxEase | AI-powered ITR Guidance System",
-  description: "AI-driven tax insights in a sleek workspace",
+  title: "TaxEase",
+  description: "Find the right ITR form and ask questions about Indian income tax.",
 };
 
 export default function RootLayout({

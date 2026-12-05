@@ -65,18 +65,6 @@ export default function Sidebar({ className }: { className?: string }) {
         })}
       </nav>
 
-      <div className="mt-auto px-3">
-        <div className="bg-primary/5 rounded-xl p-4 border border-primary/10 relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-2 opacity-10 pointer-events-none">
-            <Bot className="w-12 h-12 text-primary" />
-          </div>
-          <p className="text-xs font-semibold text-primary-dark mb-1">TaxEase AI</p>
-          <p className="text-xs text-slate-500 mb-3">Upgrade to Pro for deeper insights.</p>
-          <button className="w-full bg-white text-primary border border-primary/20 rounded-lg py-1.5 text-xs font-medium hover:bg-primary-light transition-smooth">
-            Upgrade Plan
-          </button>
-        </div>
-      </div>
     </aside>
   );
 }

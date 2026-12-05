@@ -2,7 +2,9 @@
 # --- RAG ---
 faiss-cpu==1.13.2
 rank-bm25==0.2.2
-sentence-transformers>=3.0.1,<6      # old 2.2.2 pin breaks with current huggingface_hub
+# pinned to the versions the relevance threshold in rag/rag_pipeline.py was measured with
+sentence-transformers==2.7.0
+transformers==4.57.6
 langchain-core>=0.3,<2
 langchain-text-splitters>=0.3,<2
 groq>=1.1.2

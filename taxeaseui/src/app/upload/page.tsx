@@ -40,7 +40,7 @@ const STAGE_LABELS: Record<Stage, string> = {
   idle: "",
   uploading: "Uploading document...",
   ocr: "Extracting text with OCR...",
-  ai: "Analysing data with AI...",
+  ai: "Reading the figures...",
   done: "Processing complete!",
   error: "Something went wrong",
 };
@@ -148,7 +148,7 @@ export default function UploadPage() {
           Upload Form 16
         </h1>
         <p className="text-slate-500">
-          Drop your Form 16 PDF or image. AI will extract and analyse your data instantly.
+          Upload your Form 16 as a PDF or image to extract its figures.
         </p>
       </div>
 
@@ -169,9 +169,9 @@ export default function UploadPage() {
             Drag files here or click to select
           </h3>
           <p className="text-sm text-slate-500 mb-8 max-w-sm">
-            Accepted: PDF, PNG, JPG, JPEG — up to 25 MB
+            Accepted: PDF, PNG, JPG, JPEG — up to 10 MB
           </p>
-          <div className="bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-xl font-medium shadow-sm shadow-primary/30 transition-smooth">
+          <div className="bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-xl font-medium transition-smooth">
             Select File
           </div>
         </label>
@@ -236,12 +236,6 @@ export default function UploadPage() {
             <div>
               <h3 className="text-lg font-bold text-red-800 mb-1">Processing Failed</h3>
               <p className="text-sm text-red-700">{errorMsg}</p>
-              <p className="text-xs text-red-500 mt-2">
-                Make sure the backend is running:{" "}
-                <code className="bg-red-100 px-1 rounded font-mono">
-                  cd backend &amp;&amp; uvicorn server:app --reload
-                </code>
-              </p>
             </div>
           </div>
           <button
@@ -316,12 +310,9 @@ export default function UploadPage() {
 
           {/* ITR Recommendation */}
           <div className="bg-primary/5 border border-primary/20 rounded-2xl p-6 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-5">
-              <Bot className="w-20 h-20 text-primary" />
-            </div>
             <h4 className="text-sm font-bold text-primary-dark mb-3 flex items-center gap-2">
               <Bot className="w-4 h-4" />
-              ITR Recommendation (RAG)
+              Suggested ITR form
             </h4>
             <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
               {result.itr_recommendation}
@@ -344,7 +335,7 @@ export default function UploadPage() {
       {/* Privacy notice */}
       <div className="flex items-center gap-2 text-xs text-slate-500 justify-center bg-slate-50 py-3 rounded-lg border border-slate-100">
         <ShieldCheckIcon className="w-4 h-4 text-slate-400" />
-        <strong>Privacy First:</strong> Files are processed locally and never stored permanently.
+        The file is not kept. Its text is sent to a language model with your PAN masked.
       </div>
     </div>
   );
