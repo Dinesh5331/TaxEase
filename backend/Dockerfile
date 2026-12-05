@@ -8,14 +8,15 @@ WORKDIR /app
 ENV HF_HOME=/app/.hf PYTHONUNBUFFERED=1 PYTHONUTF8=1
 
 # CPU-only torch first, otherwise pip pulls the multi-GB CUDA build.
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-# Bake the models and the search index into the image so the first request is not minutes long.
-# Only the corpus files present at build time are indexed (*.pdf is not in git).
-RUN python -c "from rag.main import setup; from rag.reranker import get_reranker; setup(); get_reranker()"
+# Bake the models and the search index into the image so the first request is not minutes long. A vectorstore/ copied
+# in with a matching corpus is reused; otherwise it is built here. Only corpus files present at build time are indexed.
+RUN python -c "from rag.main import setup; from rag.embedder import get_embedding_model; from rag.reranker import get_reranker; get_embedding_model(); get_reranker(); setup()"
+ENV PRELOAD_RAG=1
 # Some hosts (Hugging Face Spaces) run the container as a non-root user.
 RUN chmod -R a+rwX /app
 

@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { backendHeaders } from "@/lib/backend";
 
 const BACKEND = process.env.NEXT_PUBLIC_API_URL;
 
 if (!BACKEND) {
   throw new Error("NEXT_PUBLIC_API_URL is not set");
 }
+
+export const maxDuration = 60; // retrieval and reranking on a small CPU host can take a while
 
 export async function POST(request: Request) {
   try {
@@ -16,10 +19,7 @@ export async function POST(request: Request) {
 
     const res = await fetch(`${BACKEND}/api/chat`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "ngrok-skip-browser-warning": "true",
-      },
+      headers: await backendHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         query: body.query.trim(),
         debug: body.debug ?? false,

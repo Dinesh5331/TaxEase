@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { backendHeaders } from "@/lib/backend";
 
 const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
@@ -13,9 +16,7 @@ export async function POST(request: Request) {
     backendForm.append("file", file as Blob, (file as File).name);
     const res = await fetch(`${BACKEND}/api/upload`, {
       method: "POST",
-      headers: {
-        "ngrok-skip-browser-warning": "true",
-      },
+      headers: await backendHeaders(),
       body: backendForm,
     });
     if (!res.ok) {

@@ -232,7 +232,7 @@ python scripts/generate_demo_data.py
 
 ## API reference
 
-All routes are prefixed with `/api`.
+All routes are prefixed with `/api`. Everything except `/health` and `/auth/*` needs a login token in an `Authorization: Bearer <token>` header; `/auth/login` returns it.
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -252,7 +252,7 @@ Example, using a demo profile:
 
 ```bash
 cd backend/demo_data/p01_salaried_simple
-curl -F ais=@ais.json -F tis=@tis.json -F 'answers={}' http://localhost:8000/api/itr/analyze
+curl -H "Authorization: Bearer $TOKEN" -F ais=@ais.json -F tis=@tis.json -F 'answers={}' http://localhost:8000/api/itr/analyze
 ```
 
 The `/chat` response includes `answer`, `citations`, `trace_id` and a `status`:
@@ -287,7 +287,17 @@ The engine result shows agreement with the project's own labels. It is not a cer
 
 **Frontend (Vercel).** Set the project's root directory to `taxeaseui` and define `NEXT_PUBLIC_API_URL`.
 
-**Backend.** [`backend/Dockerfile`](backend/Dockerfile) builds the API and bakes the models and index into the image:
+**Backend on Hugging Face Spaces.** Create a PostgreSQL database (for example on [Neon](https://neon.tech)), then from `backend/`:
+
+```bash
+huggingface-cli login                                   # a token with write access
+python scripts/deploy_space.py <user>/<space> --dry-run  # lists what will be uploaded
+python scripts/deploy_space.py <user>/<space>
+```
+
+In the Space's settings add the secrets `DATABASE_URL`, `GROQ_API_KEY` and `SECRET_KEY`. Then set `NEXT_PUBLIC_API_URL` in Vercel to `https://<user>-<space>.hf.space` and redeploy the frontend. A public Space makes the uploaded code and documents public. Check the current limits of both free tiers.
+
+**Backend elsewhere.** [`backend/Dockerfile`](backend/Dockerfile) builds the API and bakes the models and index into the image:
 
 ```bash
 cd backend
@@ -315,7 +325,7 @@ Read [Privacy and security](#privacy-and-security) before making the backend pub
 **What to know**
 
 - Chat questions and Form 16 text are sent to Groq. Names, employer and salary figures are **not** masked in Form 16 text.
-- `/chat`, `/upload`, `/itr/*`, `/regime/*` and `/compliance/*` **do not require authentication**. Add authentication and rate limits before any public deployment.
+- Chat, upload, form check, regime and compliance routes require a signed-in user. Sign-up is open and there is no rate limit, so anyone who registers can use your model quota. Add limits before wider use.
 - Use the synthetic demo data for testing. Never commit real documents or secrets.
 
 ## Project structure

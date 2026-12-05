@@ -3,7 +3,7 @@
 !.env.example
 myenv/
 .venv/
-vectorstore/
+# a prebuilt vectorstore/ is deliberately copied in: it skips a long embedding step during the build
 **/__pycache__/
 *.db
 eval/out/
