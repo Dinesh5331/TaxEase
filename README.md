@@ -228,7 +228,7 @@ python scripts/generate_demo_data.py
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Yes | Backend base URL without a trailing slash. The production build fails without it |
+| `API_URL` | Yes | Backend base URL without a trailing slash. Only server routes read it. `NEXT_PUBLIC_API_URL` is accepted as an older name |
 
 ## API reference
 
@@ -285,7 +285,7 @@ The engine result shows agreement with the project's own labels. It is not a cer
 
 ## Deployment
 
-**Frontend (Vercel).** Set the project's root directory to `taxeaseui` and define `NEXT_PUBLIC_API_URL`.
+**Frontend (Vercel).** Set the project's root directory to `taxeaseui` and define `API_URL`.
 
 **Backend on Hugging Face Spaces.** Create a PostgreSQL database (for example on [Neon](https://neon.tech)), then from `backend/`:
 
@@ -295,7 +295,7 @@ python scripts/deploy_space.py <user>/<space> --dry-run  # lists what will be up
 python scripts/deploy_space.py <user>/<space>
 ```
 
-In the Space's settings add the secrets `DATABASE_URL`, `GROQ_API_KEY` and `SECRET_KEY`. Then set `NEXT_PUBLIC_API_URL` in Vercel to `https://<user>-<space>.hf.space` and redeploy the frontend. A public Space makes the uploaded code and documents public. Check the current limits of both free tiers.
+In the Space's settings add the secrets `DATABASE_URL`, `GROQ_API_KEY` and `SECRET_KEY`. Then set `API_URL` in Vercel to `https://<user>-<space>.hf.space` and redeploy the frontend. A public Space makes the uploaded code and documents public. Check the current limits of both free tiers.
 
 **Backend elsewhere.** [`backend/Dockerfile`](backend/Dockerfile) builds the API and bakes the models and index into the image:
 

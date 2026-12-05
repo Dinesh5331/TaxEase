@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
-import { backendHeaders } from "@/lib/backend";
+import { backendHeaders, backendUrl } from "@/lib/backend";
 
-const BACKEND = process.env.NEXT_PUBLIC_API_URL;
-
-if (!BACKEND) {
-  throw new Error("NEXT_PUBLIC_API_URL is not set");
-}
+const BACKEND = backendUrl();
 
 export const maxDuration = 60; // retrieval and reranking on a small CPU host can take a while
 

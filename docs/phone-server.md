@@ -81,7 +81,7 @@ Useful commands inside Debian: `tmux ls`, `tmux attach -t api` (detach with Ctrl
 
 ## 6. Point the website at it
 
-In Vercel (the `tax-ease-ep2t` project) set `NEXT_PUBLIC_API_URL` to the public address, for Production and Preview, and
+In Vercel (the `tax-ease-ep2t` project) set `API_URL` to the public address, for Production and Preview, and
 redeploy. ngrok's free plan keeps the same address between restarts, but you can't choose its name.
 
 The live site also needs the new frontend, which sends the login token. Merge the branch into `main` first.
