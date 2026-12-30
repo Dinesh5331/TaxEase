@@ -68,33 +68,30 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex font-sans" style={{ background: "#F8FAFC" }}>
-      <div className="hidden lg:flex lg:w-[520px] xl:w-[600px] shrink-0 flex-col justify-center p-14 bg-primary-dark text-white">
-        <div className="max-w-sm mx-auto w-full">
-          <div className="flex items-center gap-2 mb-6">
-            <Leaf className="w-7 h-7" />
-            <span className="text-3xl font-bold tracking-tight">TaxEase</span>
-          </div>
-          <p className="text-lg leading-relaxed mb-8">
-            Find the right ITR form and ask questions about Indian income tax.
+    <div className="min-h-screen bg-background font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="hidden min-w-0 flex-col justify-between bg-panel p-12 text-panel-text lg:flex xl:p-16">
+        <p className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
+            <Leaf className="size-5" aria-hidden />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-semibold">TaxEase</span>
+            <span className="text-xs text-panel-muted">AY 2026-27</span>
+          </span>
+        </p>
+        <div className="max-w-lg">
+          <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight xl:text-5xl">
+            The right ITR form, with the reason.
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-panel-muted">
+            Fixed rules choose the form from your documents. Answers on tax law come with sources.
           </p>
-          <ul className="space-y-3 text-sm">
-            {[
-              "ITR form chosen by fixed rules, with the reason",
-              "Form 16 figures extracted for you to review",
-              "Answers from tax documents, with sources",
-            ].map((text) => (
-              <li key={text} className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                {text}
-              </li>
-            ))}
-          </ul>
         </div>
+        <p className="text-sm text-panel-muted">Decision support, not tax advice.</p>
       </div>
 
       {/* ── Right form panel ── */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex w-full min-w-0 items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-10 lg:hidden">
@@ -180,7 +177,7 @@ export default function SignupPage() {
                       <div
                         key={level}
                         className="h-1 flex-1 rounded-full transition-smooth"
-                        style={{ background: active ? color : "#E2E8F0" }}
+                        style={{ background: active ? color : "var(--rule)" }}
                       />
                     );
                   })}

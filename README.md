@@ -13,9 +13,9 @@ A rules engine picks the form from your tax documents. A retrieval assistant ans
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Assessment Year](https://img.shields.io/badge/AY-2026--27-5CB85C)
 
-<img src="docs/images/itr-form-check.jpg" alt="ITR Form Check recommending ITR-2 for a synthetic taxpayer, with the reason and the schedule to fill" width="800">
+<img src="docs/images/form-check.jpg" alt="Form check recommending ITR-2 for a synthetic taxpayer, with the reason, the schedule to fill and the questions still open" width="800">
 
-<sub>The ITR Form Check page, run on synthetic data.</sub>
+<sub>The Form check page, run on a synthetic taxpayer. The result stays provisional until the open questions are answered.</sub>
 
 </div>
 
@@ -26,6 +26,7 @@ A rules engine picks the form from your tax documents. A retrieval assistant ans
 
 - [Why TaxEase](#why-taxease)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
@@ -55,7 +56,8 @@ Choosing the wrong ITR form can make a return defective, and the answer depends 
 | **ITR form check** | Recommends a form, gives the reasons and the schedules to fill |
 | **Document parsing** | Extracts Form 16 (PDF), AIS and TIS (JSON) and reports conflicts between them |
 | **Tax Q&A** | Hybrid search with reranking over the law corpus, with citations |
-| **Regime comparison** | Old versus new tax regime for an individual (API) |
+| **Guided progress** | A four-step home page (documents, figures, questions, recommendation) that shows where you are |
+| **Regime comparison** | Old versus new tax regime for an individual, with the tax under each and what would change the answer |
 | **Late-filing routes** | Belated, revised and updated return options with related fees and interest (API) |
 | **Form 16 extraction** | OCR and LLM extraction into an editable review screen |
 
@@ -77,6 +79,23 @@ A salaried taxpayer with ₹1.8 lakh of long-term gain on listed shares, which i
 ```
 
 <sub>Abridged output for the synthetic profile `p04_ltcg_112a_over_limit`.</sub>
+
+## Screenshots
+
+All screenshots use the synthetic profiles in [`backend/demo_data/`](backend/demo_data) and a throwaway local account. No real taxpayer data appears in them.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/home-progress.jpg" alt="Home page with the four-step progress card and three shortcuts"><br><sub><b>Home.</b> Four steps from documents to a recommendation, and shortcuts to each tool.</sub></td>
+    <td width="50%"><img src="docs/images/regime-compare.jpg" alt="Old versus new tax regime comparison with a table of tax lines"><br><sub><b>Tax regimes.</b> The tax under each regime, line by line, computed by the backend.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/assistant.jpg" alt="Tax assistant answering what the income limit for ITR-1 is"><br><sub><b>Assistant.</b> Answers on the law, retrieved from the indexed documents.</sub></td>
+    <td width="50%"><img src="docs/images/login.jpg" alt="Sign-in page with a brand panel and the sign-in form"><br><sub><b>Sign in.</b> Accounts are stored in PostgreSQL with hashed passwords.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/home-phone.jpg" alt="The home page on a phone" width="260"><br><sub>The layout on a phone: the sidebar becomes a top bar with scrolling links.</sub></p>
 
 ## How it works
 
@@ -198,11 +217,17 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>, create an account, and choose **ITR Form Check**.
+Open <http://localhost:3000>, create an account, and choose **Form check**.
+
+On Windows, [`run-local.ps1`](run-local.ps1) starts both servers in their own windows (the backend on port 8001 and the site on port 3000) once the prerequisites are in place:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run-local.ps1
+```
 
 ### Try it with synthetic data
 
-[`backend/demo_data/`](backend/demo_data) holds 21 fictional taxpayer profiles covering common situations and edge cases. Upload a profile's `ais.json` and `tis.json` on the ITR Form Check page. To generate the matching Form 16 PDFs:
+[`backend/demo_data/`](backend/demo_data) holds 21 fictional taxpayer profiles covering common situations and edge cases. Upload a profile's `ais.json` and `tis.json` on the Form check page. To generate the matching Form 16 PDFs:
 
 ```bash
 cd backend
@@ -343,7 +368,9 @@ TaxEase/
 │   ├── tests/         # Test suite
 │   ├── demo_data/     # Synthetic taxpayer profiles
 │   └── docs/          # Reference corpus
-├── taxeaseui/         # Next.js frontend
+├── taxeaseui/         # Next.js frontend: home, form check, Form 16, mapping, tax regimes, assistant
+├── docs/images/       # README screenshots
+├── run-local.ps1      # Starts the backend and the site on Windows
 └── render.yaml
 ```
 
@@ -353,7 +380,7 @@ TaxEase/
 - AIS and TIS parsers were built against simplified synthetic documents, not real portal exports.
 - AIS reports sale value rather than capital gain, so gains must be entered by the user.
 - Some rules rest on secondary sources and still need confirmation against official instructions.
-- The `/upload` flow still lets the language model suggest a form. Use **ITR Form Check** for the rules-based result.
+- The `/upload` flow still lets the language model suggest a form. Use **Form check** for the rules-based result.
 - Question answering is weaker when a question names no form or section.
 
 ## Contributing

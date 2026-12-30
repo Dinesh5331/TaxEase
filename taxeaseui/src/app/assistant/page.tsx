@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Bot, Send, User, Loader2, AlertCircle } from "lucide-react";
 import { clsx } from "clsx";
+import PageHeader from "@/components/PageHeader";
 
 type Message = {
   role: "assistant" | "user";
@@ -42,7 +43,7 @@ export default function AssistantPage() {
 
   // Auto-scroll to latest message
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 1) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, isLoading]);
 
   const handleSend = async (e?: React.FormEvent) => {
@@ -135,7 +136,12 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="space-y-8 pb-6">
+      <PageHeader title="Ask the law">
+        Questions on ITR forms, deductions and filing rules, answered from the indexed tax documents.
+      </PageHeader>
+
+      <div className="flex h-[max(28rem,calc(100vh-22rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {/* Header */}
       <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div className="flex items-center gap-3">
@@ -289,6 +295,7 @@ export default function AssistantPage() {
             AI answers are grounded in your indexed tax documents. Always verify critical decisions.
           </span>
         </div>
+      </div>
       </div>
     </div>
   );

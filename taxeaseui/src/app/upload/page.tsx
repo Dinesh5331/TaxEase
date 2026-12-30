@@ -13,6 +13,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import PageHeader from "@/components/PageHeader";
 
 type Stage = "idle" | "uploading" | "ocr" | "ai" | "done" | "error";
 
@@ -142,15 +143,10 @@ export default function UploadPage() {
     v && v !== "" && v !== "null" && v !== "N/A" ? v : "—";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-10">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 mb-2">
-          Upload Form 16
-        </h1>
-        <p className="text-slate-500">
-          Upload your Form 16 as a PDF or image to extract its figures.
-        </p>
-      </div>
+    <div className="space-y-8 pb-16">
+      <PageHeader title="Form 16">
+        Upload your Form 16 as a PDF or image to extract its figures.
+      </PageHeader>
 
       {/* Drop zone — shown only when idle */}
       {stage === "idle" && (
@@ -171,7 +167,7 @@ export default function UploadPage() {
           <p className="text-sm text-slate-500 mb-8 max-w-sm">
             Accepted: PDF, PNG, JPG, JPEG — up to 10 MB
           </p>
-          <div className="bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-xl font-medium transition-smooth">
+          <div className="pill-solid px-8">
             Select File
           </div>
         </label>
@@ -292,7 +288,7 @@ export default function UploadPage() {
                 },
               ].map(({ label, value }) => (
                 <div key={label}>
-                  <span className="text-slate-400 block mb-1 text-xs uppercase tracking-wider font-semibold">
+                  <span className="text-slate-500 block mb-1 text-sm font-medium">
                     {label}
                   </span>
                   <span className="font-semibold text-slate-800 flex items-center gap-1">

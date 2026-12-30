@@ -1,63 +1,211 @@
+/* Hallmark · theme: Ledger (custom: deep green on warm paper, Geist + Geist Mono) · shape: app screen · genre: modern-minimal (inferred) · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the shell is a familiar sidebar on purpose; the one memorable object is the form-check verdict card, set large in tabular figures */
 @import "tailwindcss";
 
 :root {
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  
-  --primary: #22C55E;
-  --primary-dark: #16A34A;
-  --primary-light: #ecfdf5;
-  
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  
-  --border: #E2E8F0;
-  
-  --sidebar-bg: #FFFFFF;
-  --sidebar-border: #E2E8F0;
+  /* surfaces */
+  --background: #f4f6f2;
+  --surface: #ffffff;
+  --sunken: #eceeea;
+  --rule: #e1e6df;
+  --rule-strong: #c9d1c7;
+
+  /* ink */
+  --foreground: #15201a;
+  --muted: #5a665d;
+  --faint: #7d887f;
+
+  /* the one accent: marks the primary action, the current page and state */
+  --primary: #1d6b47;
+  --primary-dark: #15523a;
+  --primary-light: #e6f1ea;
+  --primary-tint: #f1f7f3;
+
+  /* brand panel on sign-in pages */
+  --panel: #12382b;
+  --panel-text: #eaf4ee;
+  --panel-muted: #a9c6b6;
+
+  /* state colours, used only for status */
+  --warn: #9a5b00;
+  --warn-tint: #fdf3df;
+  --danger: #b4281f;
+  --danger-tint: #fdeceb;
+
+  /* depth */
+  --shadow-card: 0 1px 2px rgb(21 32 26 / 0.05), 0 1px 1px rgb(21 32 26 / 0.03);
+  --shadow-lift: 0 8px 24px rgb(21 32 26 / 0.08);
+
+  /* motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
   --color-primary: var(--primary);
   --color-primary-dark: var(--primary-dark);
   --color-primary-light: var(--primary-light);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-border: var(--border);
-  --color-sidebar: var(--sidebar-bg);
-  --color-sidebar-border: var(--sidebar-border);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-800: #1e293b;
+  --color-primary-tint: var(--primary-tint);
+  --color-panel: var(--panel);
+  --color-panel-text: var(--panel-text);
+  --color-panel-muted: var(--panel-muted);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-border: var(--rule);
+  --font-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* the pages' existing slate classes resolve to a green-tinted neutral scale */
+  --color-white: var(--surface);
+  --color-slate-50: #f6f8f5;
+  --color-slate-100: #eaeee8;
+  --color-slate-200: #e1e6df;
+  --color-slate-300: #c9d1c7;
+  --color-slate-400: #7d887f;
+  --color-slate-500: #5a665d;
+  --color-slate-600: #444f47;
+  --color-slate-700: #2f3832;
+  --color-slate-800: #1e2721;
+  --color-slate-900: #15201a;
+
+  /* old blue accents fold into the one green */
+  --color-blue-50: #e6f1ea;
+  --color-blue-100: #d2e6d9;
+  --color-blue-500: #2b8a5c;
+  --color-blue-600: #1d6b47;
+  --color-blue-700: #15523a;
+
+  /* radius scale: controls 10, cards 14 */
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: var(--shadow-lift);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--primary-light);
+  }
+  /* native file pickers match the buttons */
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    cursor: pointer;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 0.35rem 0.8rem;
+    font: inherit;
+    font-weight: 500;
+    color: var(--foreground);
+    transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: var(--primary-tint);
+    border-color: var(--primary);
+  }
 }
 
-/* Utiltiy classes for smooth animations */
+@layer components {
+  /* page title on every screen */
+  .display {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  /* figures: tabular so columns of money line up */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* buttons (the old pill class names stay so pages keep working) */
+  .pill,
+  .pill-solid,
+  .pill-dark {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium;
+    transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease),
+      color var(--dur-micro) var(--ease), transform var(--dur-micro) var(--ease);
+  }
+  .pill:active,
+  .pill-solid:active,
+  .pill-dark:active {
+    transform: translateY(1px);
+  }
+  .pill {
+    @apply border-slate-300 bg-surface text-foreground hover:border-primary hover:bg-primary-tint;
+  }
+  .pill-solid {
+    @apply border-primary bg-primary text-white hover:border-primary-dark hover:bg-primary-dark;
+    box-shadow: var(--shadow-card);
+  }
+  .pill-dark {
+    @apply border-foreground bg-foreground text-white hover:bg-slate-700;
+  }
+
+  /* one container recipe for panels */
+  .panel {
+    @apply rounded-2xl border border-rule bg-surface;
+    box-shadow: var(--shadow-card);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .transition-smooth {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-timing-function: var(--ease);
+  transition-duration: var(--dur-short);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
