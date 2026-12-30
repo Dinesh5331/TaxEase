@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 type Question = {
   id: string;
@@ -92,6 +93,13 @@ export default function CheckPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Analysis failed");
       setResult(data);
+      // The home page's progress card reads the form and status only (no PAN, no figures).
+      try {
+        sessionStorage.setItem(
+          "taxease_itr",
+          JSON.stringify({ form: (data as Analysis).recommendation.form, status: (data as Analysis).recommendation.status }),
+        );
+      } catch {}
       // Keep answered questions on screen so they can be corrected.
       setAsked((prev) => [
         ...prev,
@@ -108,14 +116,11 @@ export default function CheckPage() {
   const isFinal = rec?.status === "final";
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-10">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 mb-2">ITR Form Check</h1>
-        <p className="text-slate-500 text-sm">
-          Which ITR form to file for AY 2026-27, decided by fixed rules from your documents and answers. Files are not
-          stored.
-        </p>
-      </div>
+    <div className="space-y-8 pb-16">
+      <PageHeader title="Form check">
+        Which ITR form to file for AY 2026-27, decided by fixed rules from your documents and answers. Files are not
+        stored.
+      </PageHeader>
 
       <div className={`${cardClass} space-y-4`}>
         {FILE_INPUTS.map(({ key, label, accept }) => (

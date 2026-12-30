@@ -29,6 +29,7 @@ import {
   Cell,
 } from "recharts";
 import PageHeader from "@/components/PageHeader";
+import GuidedProgress from "@/components/GuidedProgress";
 
 type ExtractedData = {
   employee_name?: string;
@@ -146,6 +147,8 @@ export default function Dashboard() {
           question about the law.
         </PageHeader>
 
+        <GuidedProgress />
+
         <div className="grid gap-4 md:grid-cols-3">
           {choices.map(({ href, title, text, Icon }) => (
             <button
@@ -215,6 +218,8 @@ export default function Dashboard() {
       >
         {data.assessment_year ? `Assessment year ${data.assessment_year}, read from your Form 16.` : "Read from your Form 16."}
       </PageHeader>
+
+      <GuidedProgress />
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

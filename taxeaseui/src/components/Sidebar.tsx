@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Leaf, LayoutDashboard, FileCheck2, FileText, Table2, MessageSquare, LogOut } from "lucide-react";
+import { Leaf, LayoutDashboard, FileCheck2, FileText, Table2, Scale, MessageSquare, LogOut } from "lucide-react";
 
 const NAV = [
   { name: "Home", href: "/", Icon: LayoutDashboard },
   { name: "Form check", href: "/check", Icon: FileCheck2 },
   { name: "Form 16", href: "/upload", Icon: FileText },
   { name: "Mapping", href: "/mapping", Icon: Table2 },
+  { name: "Tax regimes", href: "/regime", Icon: Scale },
   { name: "Assistant", href: "/assistant", Icon: MessageSquare },
 ];
 
@@ -30,6 +31,7 @@ export default function Sidebar() {
     await fetch("/api/auth/logout", { method: "POST" });
     localStorage.removeItem("taxease_user");
     sessionStorage.removeItem("taxease_ocr_result"); // the next user of this tab must not see these figures
+    sessionStorage.removeItem("taxease_itr");
     router.push("/login");
     router.refresh();
   };

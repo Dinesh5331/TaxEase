@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
+import { backendHeaders } from "@/lib/backend";
+import { backendUrl } from "@/lib/backend";
 
-const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BACKEND = backendUrl();
 
 export async function POST(request: Request) {
   try {
     // The backend validates the fields; forward the multipart body as received.
     const res = await fetch(`${BACKEND}/api/itr/analyze`, {
       method: "POST",
-      headers: { "ngrok-skip-browser-warning": "true" },
+      headers: await backendHeaders(),
       body: await request.formData(),
     });
     const data = await res.json().catch(() => ({ detail: "Unknown backend error" }));
