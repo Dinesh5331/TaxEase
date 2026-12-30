@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rag.citations import build_citations  # noqa: E402
 from rag.fusion import rrf_fuse  # noqa: E402
 from rag.sections import (chunk_section, choose_act, filter_by_act, legal_meta, section_chunks,  # noqa: E402
-                          split_sections, Section)
+                          split_sections, swap_inverted_pages, Section)
 
 LAWS = Path(__file__).resolve().parents[1] / "docs" / "laws"
 
@@ -124,6 +124,34 @@ class EnactedActLayout(unittest.TestCase):
         self.assertEqual([m["section"] for _, m in out if m["section"]], ["1", "2"])
         self.assertNotIn("Substituted", " ".join(t for t, _ in out))
         self.assertEqual(out[-1][1]["section_heading"], "Rebate of income-tax in case of certain individuals")
+
+
+class PortalActLayout(unittest.TestCase):
+    FOOT = "Income Tax Department\nMinistry of Finance, Government of India\n"
+    PAGES = [(1, "Return of income.\n139. (1) Every person shall furnish.\n" + FOOT),
+             (2, "INCOME-TAX ACT, 1961\nBE it enacted\n137. (1) Disclosure of.\n"),
+             (3, "Disclosure.\n138. (1) The Board may.\n4. Ins. by Act No. 7 of 2025, w.e.f. 1-4-2025.\nold repealed words\n" + FOOT),
+             (4, "Permanent account number.\n139A. (1) Every person,\n")]
+
+    def test_displaced_section_is_restored_and_footnotes_dropped(self):
+        out = section_chunks(self.PAGES, {"file": "Income-tax_Bill(1961).pdf", "source": "law"})
+        self.assertEqual([m["section"] for _, m in out if m["section"]], ["137", "138", "139", "139A"])
+        everything = " ".join(t for t, _ in out)
+        self.assertNotIn("old repealed words", everything)
+        self.assertNotIn("Ministry of Finance", everything)
+        self.assertEqual(next(m for _, m in out if m["section"] == "139")["page"], 1)
+
+
+class InvertedPages(unittest.TestCase):
+    def test_section_printed_early_is_swapped_back(self):
+        pages = [(1, "148. (1) a\n"), (2, "150.(1) c\n"), (3, "Time limit.\n149. (1) b\n"), (4, "151. d\n151A. (1) e\n")]
+        self.assertEqual([n for n, _ in swap_inverted_pages(pages)], [1, 3, 2, 4])
+
+
+class HyphenatedSections(unittest.TestCase):
+    def test_80_IA_is_its_own_section(self):
+        secs = split_sections([(1, "80HHF. (1) a\n80-I. (1) b\n80-IA. (1) c\n80JJA. (1) d\n")])
+        self.assertEqual([s.number for s in secs], ["80HHF", "80I", "80IA", "80JJA"])
 
 
 class ActChoice(unittest.TestCase):

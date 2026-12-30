@@ -148,6 +148,15 @@ class PipelineFailures(unittest.TestCase):
         r = self.run_rag("What does section 156 of the Income-tax Act 2025 say?")
         self.assertEqual({c["act_version"] for c in r.citations}, {"2025"})
 
+    def test_named_section_picks_the_act_and_the_sub_section(self):
+        docs = [doc("(1) opening", section="139", text_status="act"), doc("(5) revised return", section="139", text_status="act"),
+                doc("new act", section="139", text_status="act", act_version="2025")]
+        hits = rag_pipeline._named_provisions("what is section 139(5)", docs, "1961")
+        self.assertEqual([h["doc"].page_content for h in hits], ["(5) revised return", "(1) opening"])
+        self.assertEqual(len(rag_pipeline._named_provisions("revised return u/s 139(5)", docs, None)), 2)
+        hits = rag_pipeline._named_provisions("section 139 of the 2025 act", docs, "2025")
+        self.assertEqual([h["doc"].page_content for h in hits], ["new act"])
+
     def test_named_section_survives_a_low_rerank_score(self):
         r = self.run_rag("Explain section 156 of the 2025 Act", rerank=scores(-11.0))
         self.assertEqual((r.status, r.citations[0]["section"]), ("ok", "156"))

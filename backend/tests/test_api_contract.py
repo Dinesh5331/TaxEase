@@ -70,5 +70,30 @@ class ItrRoutes(unittest.TestCase):
         self.assertEqual(r.status_code, 422)
 
 
+@unittest.skipUnless(HAVE_API, "fastapi / httpx not installed")
+class LoginRequired(unittest.TestCase):
+    """The real app: routes that cost money or read documents reject anonymous callers."""
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("DATABASE_URL", "sqlite://")
+        from api.app import app
+        from api.auth_utils import create_access_token
+        cls.c = TestClient(app)
+        cls.auth = {"Authorization": "Bearer " + create_access_token({"sub": "1"})}
+
+    def test_anonymous_and_bad_tokens_get_401(self):
+        calls = [("post", "/api/chat"), ("post", "/api/upload"), ("post", "/api/itr/analyze"),
+                 ("post", "/api/itr/select"), ("get", "/api/itr/questionnaire"), ("post", "/api/regime/compare"),
+                 ("post", "/api/compliance/route")]
+        for method, path in calls:
+            for headers in ({}, {"Authorization": "Bearer not-a-token"}):
+                self.assertEqual(self.c.request(method, path, headers=headers).status_code, 401, path)
+
+    def test_signed_in_user_and_health_are_allowed(self):
+        self.assertEqual(self.c.get("/api/itr/questionnaire", headers=self.auth).status_code, 200)
+        self.assertEqual(self.c.get("/api/health").status_code, 200)
+
+
 if __name__ == "__main__":
     unittest.main()

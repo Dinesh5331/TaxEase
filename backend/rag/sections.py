@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 
 # A statute heading line: "139. (1) Every person ...", "18. (1) For the purposes ...", "234F. Fee for ..."
-HEADING = re.compile(r"^\s*(\d{1,3})([A-Z]{0,5})\.(?:\s*(?:\d{0,3}\[)?\(\d+\)|\s+(?:\d{0,3}\[)?(?:[A-Z“\"]|\*\*\*))")      # "262.(1)" has no space
+HEADING = re.compile(r"^\s*(\d{1,3})((?:-?[A-Z]{1,5})?)\.(?:\s*(?:\d{0,3}\[)?\(\d+\)|\s+(?:\d{0,3}\[)?(?:[A-Z“\"]|\*\*\*))")      # "262.(1)" has no space
 NOISE_LINE = re.compile(r"^\s*\d{1,3}\s*$")           # margin line numbers in the Bill PDFs
 MAX_JUMP = 30                                         # a new heading may not skip more than this many sections
 
@@ -22,8 +22,16 @@ SCHEDULE = re.compile(r"^\s*(?:THE\s+[A-Z]+\s+SCHEDULE|SCHEDULE\s+[IVXL]+|APPEND
 FOOTNOTE = re.compile(r"^[ \t]+\d{1,3}\.\s+(?:Substituted|Inserted|Omitted|Words?|Sub-|Clauses?|Sections?|Provisos?|"
                       r"Explanation|Shall|The |Figures|Item|Brackets|Renumbered)")
 
+# The incometaxindia.gov.in copy of the 1961 Act: footnotes start at the margin ("4. Ins. by Act No. 7 of 2025,
+# w.e.f. ...") and every page ends with a department footer.
+PORTAL_FOOTNOTE = re.compile(r"^\d{1,3}[a-z]{0,2}\.\s*(?:Sub|Ins|Omtt|Omitted|Words?|Brackets|Figures|Clauses?|Section|"
+                             r"Prior|Proviso|Explanation|Renumbered|The |Earlier|Second|Third|Fourth|First)")
+AMENDING = re.compile(r"Act No\.|w\.(?:r\.)?e\.f|by the .{0,30}Act")
+PAGE_FOOTER = re.compile(r"^\s*(?:Income Tax Department|Ministry of Finance, Government of India|Downloaded/Printed on .*)\s*$")
+
 # filename -> display title used in the heading prefix of each chunk
 TITLES = {"Income-tax_Bill(2025)-amended(2026).pdf": "Income-tax Act 2025 (as amended by Finance Act 2026)",
+          "Income-tax_Bill(1961).pdf": "Income-tax Act 1961 (as amended by Finance Act 2026)",
           "Income-tax_Bill(1962).pdf": "Income-tax Rules 1962",
           "Finance_Bill-2026.pdf": "Finance Bill 2026"}
 
@@ -31,6 +39,7 @@ TITLES = {"Income-tax_Bill(2025)-amended(2026).pdf": "Income-tax Act 2025 (as am
 # ("Income-tax_Bill(1962)" is the Income-tax Rules, 1962, made under the 1961 Act; it is NOT the Act itself).
 DOC_META = {
     "Income-tax_Bill(2025)-amended(2026).pdf": {"act_version": "2025", "text_status": "act", "tax_year": "2026-27"},
+    "Income-tax_Bill(1961).pdf": {"act_version": "1961", "text_status": "act", "tax_year": None},
     "Income-tax_Bill(1962).pdf": {"act_version": "1961", "text_status": "rules", "tax_year": None},
     "Finance_Bill-2026.pdf": {"act_version": "finance-bill-2026", "text_status": "bill", "tax_year": "2026-27"},
     "itr_eligibility_reference.txt": {"act_version": "1961", "text_status": "project-reference", "tax_year": "AY 2026-27"},
@@ -87,6 +96,47 @@ def drop_footnotes(raw: str) -> str:
     return "\n".join(lines)
 
 
+def drop_portal_noise(raw: str) -> str:
+    """Remove the page footer and cut the footnote block (which quotes repealed wording)."""
+    lines = [l for l in raw.replace("­", "").replace(" ", " ").splitlines() if not PAGE_FOOTER.match(l)]
+    for i, line in enumerate(lines):
+        if (PORTAL_FOOTNOTE.match(line) and AMENDING.search(" ".join(lines[i:i + 3]))
+                # "149. (1) ..." further down means this was not yet the footnote block
+                and not any(re.match(r"\d{1,3}[A-Z]{0,5}\.\s*\(1\)", l) for l in lines[i + 1:])):
+            return "\n".join(lines[:i])
+    return "\n".join(lines)
+
+
+def restore_displaced_pages(pages: list) -> list:
+    """The portal copy puts section 139 in front of the title page. Move such pages back to where their first
+    section number belongs; left in front, they would be discarded as front matter."""
+    start = next((i for i, (_, raw) in enumerate(pages) if ENACTING.search(raw)), 0)
+    front, body = pages[:start], pages[start:]
+    first = next((m for _, raw in front for m in map(HEADING.match, raw.splitlines()) if m), None)
+    if not first:
+        return pages
+    key = (int(first.group(1)), first.group(2))
+    for i, (_, raw) in enumerate(body):
+        for line in raw.splitlines():
+            m = HEADING.match(line)
+            # the first heading shortly after it, e.g. 139A after 139
+            if m and key < (int(m.group(1)), m.group(2)) and int(m.group(1)) - key[0] <= 2:
+                return body[:i] + front + body[i:]
+    return pages
+
+
+def swap_inverted_pages(pages: list) -> list:
+    """The portal copy also prints a few neighbouring sections in the wrong order (150 before 149). Swap two
+    adjacent pages when the second opens, within its first lines, with the section just below the first's."""
+    pages = list(pages)
+    for i in range(len(pages) - 1):
+        here = next((m for m in map(HEADING.match, pages[i][1].splitlines()) if m), None)
+        opening = next((m for m in map(HEADING.match, pages[i + 1][1].splitlines()[:3]) if m), None)
+        if here and opening and int(here.group(1)) - int(opening.group(1)) == 1:
+            pages[i], pages[i + 1] = pages[i + 1], pages[i]
+    return pages
+
+
 def margin_title(before: str) -> str:
     """The enacted Act prints each section's title on the line(s) above its number. `before` is the text of the
     preceding section; the title is its trailing sentence."""
@@ -133,7 +183,7 @@ def split_sections(pages: list) -> list:
     for i, (_, line) in enumerate(lines):
         m = HEADING.match(line)
         if m:
-            candidates.append((i, (int(m.group(1)), m.group(2))))
+            candidates.append((i, (int(m.group(1)), m.group(2).lstrip("-"))))
     chain = _heading_chain(candidates)
     last_heading = max(chain, default=-1)
 
@@ -141,7 +191,7 @@ def split_sections(pages: list) -> list:
     for i, (page_no, line) in enumerate(lines):
         if i in chain:
             m = HEADING.match(line)
-            cur = Section(number=f"{m.group(1)}{m.group(2)}", heading=line.strip()[:120], text="", first_page=page_no)
+            cur = Section(number=f"{m.group(1)}{m.group(2).lstrip('-')}", heading=line.strip()[:120], text="", first_page=page_no)
             sections.append(cur)
         elif i > last_heading >= 0 and SCHEDULE.match(line):
             cur = Section(number="", heading=" ".join(line.split()), text="", first_page=page_no)
@@ -191,7 +241,8 @@ def section_chunks(pages: list, base_meta: dict) -> list:
     doc_title = TITLES.get(base_meta.get("file", ""), base_meta.get("file", ""))
     unit = "rule" if meta["text_status"] == "rules" else "section"
     if meta["text_status"] == "act":
-        pages = [(n, drop_footnotes(raw)) for n, raw in pages]
+        pages = swap_inverted_pages(restore_displaced_pages(
+            [(n, drop_footnotes(drop_portal_noise(raw))) for n, raw in pages]))
     body, titles = strip_front_matter(pages)
     sections = split_sections(body)
     if meta["text_status"] == "act":                       # no table of sections: titles precede each section

@@ -277,14 +277,18 @@ def redact(text):
 
 def _named_provisions(query, docs, act):
     """Chunks of a section/rule the question names. Exact lookup: embeddings are poor at numbers.
-    "section N" only matches the 2025 text, the one Act text in the corpus; "rule N" matches the Rules."""
+    "section N" means the 1961 Act unless the question is about the 2025 Act; "rule N" means the Rules. A named
+    sub-section, as in "139(5)", is preferred over the section's opening chunks."""
     out = []
-    for kind, number in re.findall(r"\b(section|clause|rule)\s+(\d{1,3}[A-Za-z]{0,5})\b", query, re.I):
+    pattern = r"\b(?:(section|rule)\s+(\d{1,3}(?:-?[A-Za-z]{1,5})?)|()(\d{2,3}(?:-?[A-Z]{1,5})?)(?=\())(?:\((\w{1,4})\))?"
+    for kind, number, _, bare, sub in re.findall(pattern, query, re.I):
+        number = (number or bare).upper().replace("-", "")
         wanted = "rules" if kind.lower() == "rule" else "act"
-        if wanted != "rules" and act != "2025":
-            continue
-        hits = [d for d in docs if d.metadata.get("section") == number.upper()
-                and d.metadata.get("text_status") == wanted]
+        version = "2025" if act == "2025" and wanted == "act" else "1961"
+        hits = [d for d in docs if d.metadata.get("section") == number
+                and d.metadata.get("text_status") == wanted and d.metadata.get("act_version") == version]
+        if sub:
+            hits.sort(key=lambda d: f"({sub})" not in d.page_content)       # stable: matching chunks first
         out += [{"doc": d, "hybrid_score": 1.0, "pinned": True} for d in hits[:PINNED_KEEP]]
     return out[:PINNED_KEEP]
 

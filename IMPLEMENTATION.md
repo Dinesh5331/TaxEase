@@ -39,6 +39,11 @@ so Python deps, the Groq call and Postgres were never exercised). Run the app on
   Section-wise chunks of up to 800 chars; amendment footnotes dropped; titles from the line above each section.
   535 of 536 sections labelled (207 not detected). `docs/eligibility` and the ITR guideline PDFs still use fixed-size chunks.
 
+- 1961 Act added (incometaxindia.gov.in, as amended by Finance Act 2026), which closes the "no 1961 Act" gap above:
+  5362 section chunks; page footers and footnotes removed, out-of-order pages restored. The answer evaluation after it
+  is not valid (13 of 21 hit the Groq daily token limit): re-run `python -m eval.run_eval answers`. Its substring
+  checks expect "5,000" / "50%" where the Act writes words.
+
 ## Phase 1 - what changed and why
 - `requirements.txt`: added missing bcrypt, email-validator, pyyaml, langchain-text-splitters; dropped unused passlib,
   langchain meta-package; loosened sentence-transformers (2.2.2 breaks on current huggingface_hub). **Not install-tested.**
