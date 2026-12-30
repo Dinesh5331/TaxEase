@@ -6,11 +6,11 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
-  Layers,
   IndianRupee,
   Bot,
   Info,
 } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 type ExtractedData = {
   employee_name?: string;
@@ -113,23 +113,10 @@ export default function MappingPage() {
   const has80D = deductions["80D"] && deductions["80D"] !== "0" && deductions["80D"] !== "";
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-10">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 mb-2">
-          ITR Mapping
-        </h1>
-        <p className="text-slate-500 flex items-center gap-2">
-          <Layers className="w-4 h-4" />
-          Review data extracted from{" "}
-          {ocrResult?.file_name ? (
-            <span className="font-medium text-slate-700">{ocrResult.file_name}</span>
-          ) : (
-            "Form 16"
-          )}{" "}
-          before final submission.
-        </p>
-      </div>
+    <div className="space-y-8 pb-16">
+      <PageHeader title="Mapping">
+        Review the data extracted from {ocrResult?.file_name ?? "your Form 16"} before you use it.
+      </PageHeader>
 
       {/* Demo mode notice */}
       {isDemo && (
@@ -158,9 +145,6 @@ export default function MappingPage() {
             </div>
           )}
         </div>
-        <button className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-xl font-medium shadow-sm transition-smooth text-sm">
-          Confirm &amp; Proceed
-        </button>
       </div>
 
       <div className="space-y-4">
@@ -192,7 +176,7 @@ export default function MappingPage() {
           {openSections.income && (
             <div className="p-5 border-t border-slate-100">
               <table className="w-full text-sm text-left text-slate-600">
-                <thead className="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
+                <thead className="bg-slate-50 text-sm font-medium text-slate-500">
                   <tr>
                     <th className="px-4 py-3 rounded-l-lg">Field</th>
                     <th className="px-4 py-3">Extracted Value</th>

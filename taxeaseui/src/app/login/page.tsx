@@ -9,9 +9,6 @@ import {
   EyeOff,
   Loader2,
   AlertCircle,
-  ShieldCheck,
-  TrendingUp,
-  Bot,
 } from "lucide-react";
 
 export default function LoginPage() {
@@ -48,56 +45,30 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex font-sans" style={{ background: "#F8FAFC" }}>
-      {/* ── Left panel ── */}
-      <div className="hidden lg:flex lg:w-[520px] xl:w-[600px] shrink-0 relative overflow-hidden flex-col items-center justify-center p-14"
-        style={{ background: "linear-gradient(135deg, #16A34A 0%, #22C55E 50%, #4ADE80 100%)" }}
-      >
-        {/* Decorative blobs */}
-        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-20"
-          style={{ background: "rgba(255,255,255,0.4)" }} />
-        <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full opacity-10"
-          style={{ background: "rgba(255,255,255,0.5)", transform: "translate(30%, 30%)" }} />
-        <div className="absolute top-1/2 left-8 w-32 h-32 rounded-full opacity-10"
-          style={{ background: "rgba(255,255,255,0.6)" }} />
-
-        {/* Brand logo */}
-        <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-8 shadow-xl"
-          style={{ background: "rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", border: "2px solid rgba(255,255,255,0.4)" }}
-        >
-          <Leaf className="w-11 h-11 text-white" />
-        </div>
-
-        <h1 className="text-5xl font-bold text-white mb-3 tracking-tight">
-          Tax<span style={{ color: "rgba(255,255,255,0.75)" }}>Ease</span>
-        </h1>
-        <p className="text-green-50 text-center text-lg max-w-sm leading-relaxed mb-12">
-          Your AI-powered Indian income tax assistant — smart, accurate, and always up-to-date.
+    <div className="min-h-screen bg-background font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="hidden min-w-0 flex-col justify-between bg-panel p-12 text-panel-text lg:flex xl:p-16">
+        <p className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
+            <Leaf className="size-5" aria-hidden />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-semibold">TaxEase</span>
+            <span className="text-xs text-panel-muted">AY 2026-27</span>
+          </span>
         </p>
-
-        {/* Feature pills */}
-        <div className="space-y-3 w-full max-w-xs">
-          {[
-            { icon: Bot, text: "RAG-powered tax Q&A on real ITR docs" },
-            { icon: ShieldCheck, text: "Secure Form 16 OCR extraction" },
-            { icon: TrendingUp, text: "Smart ITR form recommendations" },
-          ].map(({ icon: Icon, text }) => (
-            <div key={text}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl"
-              style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.2)" }}
-            >
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                style={{ background: "rgba(255,255,255,0.25)" }}>
-                <Icon className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-sm text-green-50 font-medium">{text}</span>
-            </div>
-          ))}
+        <div className="max-w-lg">
+          <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight xl:text-5xl">
+            The right ITR form, with the reason.
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-panel-muted">
+            Fixed rules choose the form from your documents. Answers on tax law come with sources.
+          </p>
         </div>
+        <p className="text-sm text-panel-muted">Decision support, not tax advice.</p>
       </div>
 
       {/* ── Right panel ── */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex w-full min-w-0 items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-10 lg:hidden">
@@ -161,7 +132,6 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               className="w-full bg-primary hover:bg-primary-dark disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold text-sm shadow-sm transition-smooth flex items-center justify-center gap-2"
-              style={{ boxShadow: "0 4px 14px rgba(34, 197, 94, 0.35)" }}
             >
               {isLoading ? (
                 <>
@@ -181,7 +151,7 @@ export default function LoginPage() {
                 href="/signup"
                 className="text-primary font-semibold hover:text-primary-dark transition-smooth"
               >
-                Create one free
+                Create an account
               </Link>
             </p>
           </div>

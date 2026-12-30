@@ -68,48 +68,30 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex font-sans" style={{ background: "#F8FAFC" }}>
-      {/* ── Left brand panel ── */}
-      <div
-        className="hidden lg:flex lg:w-[520px] xl:w-[600px] shrink-0 relative overflow-hidden flex-col items-center justify-center p-14"
-        style={{ background: "linear-gradient(135deg, #16A34A 0%, #22C55E 50%, #4ADE80 100%)" }}
-      >
-        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-20"
-          style={{ background: "rgba(255,255,255,0.4)" }} />
-        <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full opacity-10"
-          style={{ background: "rgba(255,255,255,0.5)", transform: "translate(-30%, 30%)" }} />
-
-        <div
-          className="w-20 h-20 rounded-3xl flex items-center justify-center mb-8 shadow-xl"
-          style={{ background: "rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", border: "2px solid rgba(255,255,255,0.4)" }}
-        >
-          <Leaf className="w-11 h-11 text-white" />
-        </div>
-
-        <h1 className="text-5xl font-bold text-white mb-3 tracking-tight">
-          Tax<span style={{ color: "rgba(255,255,255,0.75)" }}>Ease</span>
-        </h1>
-        <p className="text-green-50 text-center text-lg max-w-sm leading-relaxed mb-12">
-          Join thousands of taxpayers who use TaxEase AI for smarter, faster tax filing.
+    <div className="min-h-screen bg-background font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="hidden min-w-0 flex-col justify-between bg-panel p-12 text-panel-text lg:flex xl:p-16">
+        <p className="flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
+            <Leaf className="size-5" aria-hidden />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-semibold">TaxEase</span>
+            <span className="text-xs text-panel-muted">AY 2026-27</span>
+          </span>
         </p>
-
-        <div className="space-y-3 w-full max-w-xs">
-          {[
-            "Free to use with your documents",
-            "AI-powered ITR form selection",
-            "Always grounded in official tax documents",
-            "Bank-grade privacy, local processing",
-          ].map((text) => (
-            <div key={text} className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-green-200 shrink-0" />
-              <span className="text-sm text-green-50">{text}</span>
-            </div>
-          ))}
+        <div className="max-w-lg">
+          <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight xl:text-5xl">
+            The right ITR form, with the reason.
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-panel-muted">
+            Fixed rules choose the form from your documents. Answers on tax law come with sources.
+          </p>
         </div>
+        <p className="text-sm text-panel-muted">Decision support, not tax advice.</p>
       </div>
 
       {/* ── Right form panel ── */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex w-full min-w-0 items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-10 lg:hidden">
@@ -122,7 +104,7 @@ export default function SignupPage() {
           </div>
 
           <h2 className="text-3xl font-bold text-slate-900 mb-2">Create your account</h2>
-          <p className="text-slate-500 mb-8">Get started with TaxEase AI — it&apos;s free.</p>
+          <p className="text-slate-500 mb-8">Create your TaxEase account.</p>
 
           {error && (
             <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm mb-6">
@@ -195,7 +177,7 @@ export default function SignupPage() {
                       <div
                         key={level}
                         className="h-1 flex-1 rounded-full transition-smooth"
-                        style={{ background: active ? color : "#E2E8F0" }}
+                        style={{ background: active ? color : "var(--rule)" }}
                       />
                     );
                   })}
@@ -231,7 +213,6 @@ export default function SignupPage() {
               type="submit"
               disabled={isLoading}
               className="w-full bg-primary hover:bg-primary-dark disabled:opacity-60 text-white py-3.5 rounded-xl font-semibold text-sm shadow-sm transition-smooth flex items-center justify-center gap-2 mt-2"
-              style={{ boxShadow: "0 4px 14px rgba(34, 197, 94, 0.35)" }}
             >
               {isLoading ? (
                 <>

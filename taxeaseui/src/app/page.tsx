@@ -9,12 +9,12 @@ import {
   Zap,
   IndianRupee,
   Bot,
-  Leaf,
-  FileUp,
+  
   ArrowRight,
-  BarChart3,
   CheckCircle2,
-  Upload,
+  FileCheck2,
+  FileText,
+  MessageSquare,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -28,6 +28,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import PageHeader from "@/components/PageHeader";
 
 type ExtractedData = {
   employee_name?: string;
@@ -61,7 +62,7 @@ function fmtINR(n: number): string {
   return n.toLocaleString("en-IN");
 }
 
-const PIE_COLORS = ["#22C55E", "#0F172A", "#3B82F6", "#F59E0B"];
+const PIE_COLORS = ["#15803d", "#101010", "#4ade80", "#bbf7d0"];
 
 export default function Dashboard() {
   const router = useRouter();
@@ -104,98 +105,66 @@ export default function Dashboard() {
     );
   }
 
-  // ── No Form-16 uploaded yet → show empty state ────────────────────────
+  // ── No Form-16 uploaded yet → show the three things you can do ────────
   if (!ocrResult) {
+    const choices = [
+      {
+        href: "/check",
+        title: "ITR form check",
+        text: "Your AIS, Form 16 and a few answers, run through fixed rules. You get the form and the reason.",
+        Icon: FileCheck2,
+      },
+      {
+        href: "/upload",
+        title: "Form 16",
+        text: "Salary, employer and tax deducted, read from your certificate for you to review and correct.",
+        Icon: FileText,
+      },
+      {
+        href: "/assistant",
+        title: "Ask the law",
+        text: "Answers from the Income-tax Acts, Rules and ITR instructions, with sources.",
+        Icon: MessageSquare,
+      },
+    ];
     return (
-      <div className="max-w-6xl mx-auto space-y-8 pb-10">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Hello, {userName}
-          </h1>
-          <p className="text-slate-500 mt-1 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-primary" />
-            AI-driven tax insights in a sleek workspace
-          </p>
-        </div>
-
-        {/* Empty State Hero */}
-        <div
-          className="relative rounded-3xl overflow-hidden p-10 md:p-14 flex flex-col items-center text-center"
-          style={{
-            background: "linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 40%, #f8fafc 100%)",
-            border: "1px solid #bbf7d0",
-          }}
+      <div className="space-y-8 pb-16">
+        <PageHeader
+          title={`Hello, ${userName}`}
+          actions={
+            <>
+              <button onClick={() => router.push("/check")} className="pill-solid">
+                Find my ITR form
+              </button>
+              <button onClick={() => router.push("/upload")} className="pill">
+                Upload Form 16
+              </button>
+            </>
+          }
         >
-          {/* Decorative circles */}
-          <div
-            className="absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-30"
-            style={{ background: "radial-gradient(circle, #22C55E 0%, transparent 70%)" }}
-          />
-          <div
-            className="absolute -bottom-12 -left-12 w-40 h-40 rounded-full opacity-20"
-            style={{ background: "radial-gradient(circle, #4ADE80 0%, transparent 70%)" }}
-          />
+          Know which return to file. For assessment year 2026-27. Check your ITR form, read your Form 16, or ask a
+          question about the law.
+        </PageHeader>
 
-          <div className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center mb-6 shadow-lg shadow-emerald-100 border border-emerald-100">
-            <Upload className="w-10 h-10 text-primary" />
-          </div>
-
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            Upload your Form 16 to get started
-          </h2>
-          <p className="text-slate-500 max-w-md mb-8 leading-relaxed">
-            Your dashboard will come alive with real salary income, tax paid,
-            deductions, and AI-powered insights — all extracted from your Form 16.
-          </p>
-
-          <button
-            onClick={() => router.push("/upload")}
-            className="bg-primary hover:bg-primary-dark text-white px-8 py-3.5 rounded-xl font-semibold shadow-md shadow-primary/30 transition-smooth flex items-center gap-2 text-sm"
-          >
-            <FileUp className="w-5 h-5" />
-            Upload Form 16
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Feature cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              icon: BarChart3,
-              title: "Salary Breakdown",
-              desc: "See monthly income, tax deducted, and deductions at a glance.",
-              color: "text-emerald-600",
-              bg: "bg-emerald-50",
-              border: "border-emerald-100",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Deduction Analysis",
-              desc: "Know exactly which sections (80C, 80D, etc.) you've claimed.",
-              color: "text-blue-600",
-              bg: "bg-blue-50",
-              border: "border-blue-100",
-            },
-            {
-              icon: Bot,
-              title: "AI Recommendations",
-              desc: "Get personalized tips to optimize your tax and maximize savings.",
-              color: "text-amber-600",
-              bg: "bg-amber-50",
-              border: "border-amber-100",
-            },
-          ].map((card) => (
-            <div
-              key={card.title}
-              className={`bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-smooth`}
+        <div className="grid gap-4 md:grid-cols-3">
+          {choices.map(({ href, title, text, Icon }) => (
+            <button
+              key={href}
+              onClick={() => router.push(href)}
+              className="panel group flex cursor-pointer flex-col items-start gap-4 p-6 text-left transition-smooth hover:border-primary hover:bg-primary-tint"
             >
-              <div className={`w-10 h-10 rounded-xl ${card.bg} flex items-center justify-center mb-4 border ${card.border}`}>
-                <card.icon className={`w-5 h-5 ${card.color}`} />
-              </div>
-              <h3 className="text-sm font-bold text-slate-800 mb-1">{card.title}</h3>
-              <p className="text-sm text-slate-500 leading-relaxed">{card.desc}</p>
-            </div>
+              <span className="flex size-10 items-center justify-center rounded-xl bg-primary-light text-primary-dark">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="flex flex-col gap-1.5">
+                <span className="text-lg font-semibold tracking-tight">{title}</span>
+                <span className="text-sm leading-relaxed text-muted">{text}</span>
+              </span>
+              <span className="mt-auto flex items-center gap-1.5 text-sm font-medium text-primary">
+                Open
+                <ArrowRight className="size-4 transition-smooth group-hover:translate-x-1" aria-hidden />
+              </span>
+            </button>
           ))}
         </div>
       </div>
@@ -215,10 +184,10 @@ export default function Dashboard() {
 
   // Build a bar chart from the data we have
   const barData = [
-    { name: "Gross Income", value: grossIncome, fill: "#22C55E" },
-    { name: "Taxable Income", value: taxableIncome, fill: "#3B82F6" },
+    { name: "Gross Income", value: grossIncome, fill: "#15803d" },
+    { name: "Taxable Income", value: taxableIncome, fill: "#4ade80" },
     { name: "Total TDS", value: tds, fill: "#0F172A" },
-    { name: "Deductions", value: totalDeductions, fill: "#F59E0B" },
+    { name: "Deductions", value: totalDeductions, fill: "#bbf7d0" },
   ].filter((d) => d.value > 0);
 
   // Build a pie chart for deductions breakdown
@@ -231,44 +200,36 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-10">
-      {/* Header */}
-      <div className="flex flex-col gap-1 md:flex-row md:items-end justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Hello, {data.employee_name?.split(" ")[0] || userName}
-          </h1>
-          <p className="text-slate-500 mt-1 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-primary" />
-            {data.assessment_year
-              ? `Assessment Year ${data.assessment_year}`
-              : "AI-driven tax insights in a sleek workspace"}
-          </p>
-        </div>
-        <div className="mt-4 md:mt-0 flex items-center gap-3">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Form 16 Uploaded
-          </span>
-        </div>
-      </div>
+      <PageHeader
+        title={`Hello, ${data.employee_name?.split(" ")[0] || userName}`}
+        actions={
+          <>
+            <button onClick={() => router.push("/mapping")} className="pill-solid">
+              Review figures
+            </button>
+            <button onClick={() => router.push("/check")} className="pill">
+              Find my ITR form
+            </button>
+          </>
+        }
+      >
+        {data.assessment_year ? `Assessment year ${data.assessment_year}, read from your Form 16.` : "Read from your Form 16."}
+      </PageHeader>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Salary Income */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <Briefcase className="w-16 h-16 text-primary" />
-          </div>
+        <div className="p-6 panel relative overflow-hidden group hover:shadow-md transition-smooth">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100">
               <Briefcase className="w-5 h-5 text-slate-600" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-sm font-medium text-slate-500">
               Gross Income
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <h2 className="text-3xl font-bold text-slate-900 flex items-center">
+            <h2 className="num text-3xl font-semibold text-slate-900 flex items-center">
               <IndianRupee className="w-6 h-6 mr-1" />
               {fmtINR(grossIncome)}
             </h2>
@@ -281,20 +242,17 @@ export default function Dashboard() {
         </div>
 
         {/* Tax Paid */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <TrendingUp className="w-16 h-16 text-emerald-500" />
-          </div>
+        <div className="p-6 panel relative overflow-hidden group hover:shadow-md transition-smooth">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center border border-emerald-100">
               <TrendingUp className="w-5 h-5 text-emerald-600" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-sm font-medium text-slate-500">
               Tax Paid (TDS)
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <h2 className="text-3xl font-bold text-slate-900 flex items-center">
+            <h2 className="num text-3xl font-semibold text-slate-900 flex items-center">
               <IndianRupee className="w-6 h-6 mr-1" />
               {fmtINR(tds)}
             </h2>
@@ -305,20 +263,17 @@ export default function Dashboard() {
         </div>
 
         {/* Deductions */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-smooth">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform duration-500">
-            <ShieldCheck className="w-16 h-16 text-blue-500" />
-          </div>
+        <div className="p-6 panel relative overflow-hidden group hover:shadow-md transition-smooth">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100">
               <ShieldCheck className="w-5 h-5 text-blue-600" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-sm font-medium text-slate-500">
               Total Deductions
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <h2 className="text-3xl font-bold text-slate-900 flex items-center">
+            <h2 className="num text-3xl font-semibold text-slate-900 flex items-center">
               <IndianRupee className="w-6 h-6 mr-1" />
               {fmtINR(totalDeductions)}
             </h2>
@@ -344,7 +299,7 @@ export default function Dashboard() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Bar chart */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+        <div className="lg:col-span-2 p-6 panel flex flex-col">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-lg font-bold text-slate-900">Tax Breakdown</h3>
@@ -403,14 +358,11 @@ export default function Dashboard() {
         </div>
 
         {/* AI Insights */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+        <div className="p-6 panel flex flex-col">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Bot className="w-5 h-5 text-primary" />
-              AI Insights
-            </h3>
+            <h3 className="text-lg font-bold text-slate-900">Summary</h3>
             <p className="text-sm text-slate-500 mt-1">
-              From your Form 16 analysis
+              From your Form 16
             </p>
           </div>
 
@@ -464,25 +416,6 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* NPS suggestion */}
-            {ded80C < 150000 && (
-              <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex gap-3">
-                <div className="mt-0.5">
-                  <Leaf className="w-5 h-5 text-emerald-500" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-700">
-                    Tax Saving Opportunity
-                  </h4>
-                  <p className="text-sm text-slate-500 mt-1 leading-snug">
-                    Consider investing ₹{fmtINR(150000 - ded80C)} more under
-                    80C (EPF/ELSS/PPF) and ₹50,000 in NPS under 80CCD(1B) for
-                    additional deductions.
-                  </p>
-                </div>
-              </div>
-            )}
-
             {/* PAN Info */}
             {data.pan && (
               <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex gap-3">
@@ -490,7 +423,7 @@ export default function Dashboard() {
                   <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-700">PAN Verified</h4>
+                  <h4 className="text-sm font-bold text-slate-700">PAN on Form 16</h4>
                   <p className="text-sm text-slate-500 mt-1 leading-snug">
                     PAN:{" "}
                     <span className="font-mono font-semibold text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
@@ -506,7 +439,7 @@ export default function Dashboard() {
 
       {/* Deductions Pie Chart (if any) */}
       {pieData.length > 0 && (
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div className="p-6 panel">
           <h3 className="text-lg font-bold text-slate-900 mb-2">
             Deductions Breakdown
           </h3>
