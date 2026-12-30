@@ -99,8 +99,10 @@ export default function GuidedProgress() {
 
       <dl className="mt-5 grid gap-4 border-t border-rule pt-4 sm:grid-cols-2">
         <div>
-          <dt className="text-sm text-muted">Form 16</dt>
-          <dd className="mt-0.5 text-base font-medium">{hasForm16 ? "Read, ready for your review" : "Not added"}</dd>
+          <dt className="text-sm text-muted">Documents</dt>
+          <dd className="mt-0.5 text-base font-medium">
+            {itr ? "Checked in Form check" : hasForm16 ? "Form 16 read, ready for your review" : "Not added"}
+          </dd>
         </div>
         <div>
           <dt className="text-sm text-muted">Suggested ITR form</dt>
